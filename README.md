@@ -113,3 +113,7 @@ against a fake home and a fake filesystem root, so your real files are never tou
 ## License
 
 [GPL-3.0-or-later](LICENSE).
+
+## Author
+
+Made by Cyril. Say hi on [LinkedIn](https://www.linkedin.com/in/cyril-tzaraeff-513a61343/).
