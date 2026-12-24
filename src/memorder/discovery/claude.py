@@ -15,6 +15,7 @@ from pathlib import Path
 
 from ..env import Env, is_within
 from ..model import Group, Node, Scan
+from .agents import claude_agents
 from .config import dig, read_settings, string_list
 from .imports import find_imports
 from .matching import matches, read_paths
@@ -365,6 +366,7 @@ class _Claude:
         if subfolders:
             self.subdirectories(stop)
         self.auto_memory()
+        self.result.agents.nodes = claude_agents(self.env, self.config_dir, self.env.repo_root())
         if self.custom_config:
             self.result.warnings.append(
                 f"CLAUDE_CONFIG_DIR is set: ~/.claude is not read, user scope = {self.config_dir}"

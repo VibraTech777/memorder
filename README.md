@@ -56,6 +56,12 @@ Besides the instructions you write, memorder shows what the agents write for the
 - **OpenCode:** the `memory/` workspace. It only counts if the experimental `home_memory` flag
   is on, and is never loaded at launch.
 
+## Custom agents
+
+Your own agents are listed too, at the bottom: OpenCode's `agents/` folders and Claude Code's
+subagents (`.claude/agents/`). They aren't part of the launch order, since their prompt is only
+used when the agent is called.
+
 ## Getting around
 
 | To... | Do this |

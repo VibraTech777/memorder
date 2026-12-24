@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ..env import Env, is_within
 from ..model import Group, Node, Scan
+from .agents import opencode_agents
 from .config import read_settings, string_list
 from .matching import glob_files
 from .walk import Stop, never, walk
@@ -131,6 +132,14 @@ class _OpenCode:
             files += [d / ".opencode" / n for d in dirs for n in CONFIG_NAMES]
         return files
 
+    def config_dirs(self) -> list[Path]:
+        """Folders that may hold agents, lowest precedence first."""
+        dirs = [self.config_dir]
+        if self.project:
+            chain = [d for d in [self.env.cwd, *self.env.cwd.parents] if is_within(d, self.env.fs_root)]
+            dirs += [d / ".opencode" for d in reversed(chain)]
+        return [*dirs, self.env.etc / "opencode"]
+
     def documents(self) -> list[dict]:
         """Every configuration document, lowest precedence first."""
         environ = dict(self.env.environ)
@@ -230,4 +239,5 @@ class _OpenCode:
         if subfolders:
             self.subdirectories(stop)
         self.memory()
+        self.result.agents.nodes = opencode_agents(self.env, self.config_dirs())
         return self.result.finish()
