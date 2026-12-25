@@ -86,3 +86,28 @@ def test_suggestions_only_list_missing_files(box):
     assert box.path("CLAUDE.md") not in paths
     assert box.path("~/.claude/CLAUDE.md") in paths
     assert box.path("~/.config/opencode/AGENTS.md") in suggestions(box.env(), "opencode")
+
+
+def test_delete(box):
+    path = box.write("CLAUDE.md")
+    fileio.delete(path)
+    assert not path.exists()
+    with pytest.raises(fileio.SaveError):
+        fileio.delete(path)
+
+
+def test_delete_only_removes_the_link(box):
+    target = box.write("~/shared.md")
+    link = box.project / "CLAUDE.md"
+    link.symlink_to(target)
+    fileio.delete(link)
+    assert not link.is_symlink() and target.is_file()
+
+
+@pytest.mark.parametrize("name, mode", [("package.json", 0o644), ("locked.md", 0o444)])
+def test_delete_refuses(box, name, mode):
+    path = box.write(name)
+    path.chmod(mode)
+    with pytest.raises(fileio.SaveError):
+        fileio.delete(path)
+    assert path.is_file()

@@ -25,6 +25,8 @@ def suggestions(env: Env, agent: str) -> list[Path]:
             memory_dir(env) / "MEMORY.md",
             user / "agents" / "new-agent.md",
             cwd / ".claude" / "agents" / "new-agent.md",
+            user / "commands" / "new-command.md",
+            cwd / ".claude" / "commands" / "new-command.md",
         ]
     else:
         if custom := env.environ.get("OPENCODE_CONFIG_DIR"):
@@ -38,5 +40,7 @@ def suggestions(env: Env, agent: str) -> list[Path]:
             cwd / "CLAUDE.md",
             config / "agents" / "new-agent.md",
             cwd / ".opencode" / "agents" / "new-agent.md",
+            config / "commands" / "new-command.md",
+            cwd / ".opencode" / "commands" / "new-command.md",
         ]
     return [p for p in dict.fromkeys(paths) if not p.exists()]

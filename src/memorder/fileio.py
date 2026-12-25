@@ -1,4 +1,4 @@
-"""Safe reads and writes. memorder never deletes a file, and only creates one when asked to."""
+"""Safe reads and writes. memorder only creates or deletes a file when asked to."""
 
 from __future__ import annotations
 
@@ -76,6 +76,21 @@ def create(path: Path) -> None:
         path.open("x").close()
     except OSError as error:
         raise SaveError(f"Could not create {path}: {error.strerror or error}") from error
+
+
+def delete(path: Path) -> None:
+    """Delete a Markdown file. For a symlink, only the link goes: its target stays."""
+    if path.suffix != ".md":
+        raise SaveError("Only .md files can be deleted")
+    if not path.is_symlink():
+        if not path.is_file():
+            raise SaveError(f"{path} is not a file")
+        if not path.stat().st_mode & 0o222:
+            raise SaveError("File is not writable")
+    try:
+        path.unlink()
+    except OSError as error:
+        raise SaveError(f"Could not delete {path}: {error.strerror or error}") from error
 
 
 def save(document: Document, text: str, *, force: bool = False) -> Document:

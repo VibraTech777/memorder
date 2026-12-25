@@ -273,3 +273,36 @@ def test_folder_explorer_starts_at_home_and_can_go_up(box):
         assert folders.cursor_node.data == box.project
 
     drive(box, scenario)
+
+
+def test_delete_asks_first(box):
+    path = box.write("CLAUDE.md")
+
+    async def scenario(app, pilot):
+        await select(app, pilot, "CLAUDE.md")
+        await pilot.press("d")
+        assert isinstance(app.screen, Choice)
+        await pilot.press("enter")  # "Cancel" has the focus
+        await pilot.pause()
+        assert path.is_file()
+        await pilot.press("d")
+        await pilot.click("#delete")
+        await settle(app, pilot)
+        assert not path.exists()
+        assert app.editor.node is None and app.editor.area.text == ""
+        assert app.query_one("#claude-tree", FileTree).find(path) is None
+
+    drive(box, scenario)
+
+
+def test_d_in_the_editor_is_just_a_letter(box):
+    path = box.write("CLAUDE.md", "x")
+
+    async def scenario(app, pilot):
+        await select(app, pilot, "CLAUDE.md")
+        app.editor.area.focus()
+        await pilot.press("d")
+        assert not isinstance(app.screen, Choice)
+        assert app.editor.area.text == "dx" and path.is_file()
+
+    drive(box, scenario)

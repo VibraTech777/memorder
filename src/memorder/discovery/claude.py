@@ -16,6 +16,7 @@ from pathlib import Path
 from ..env import Env, is_within
 from ..model import Group, Node, Scan
 from .agents import claude_agents
+from .commands import claude_commands
 from .config import dig, read_settings, string_list
 from .imports import find_imports
 from .matching import matches, read_paths
@@ -371,6 +372,7 @@ class _Claude:
             self.result.warnings.append(
                 f"CLAUDE_CONFIG_DIR is set: ~/.claude is not read, user scope = {self.config_dir}"
             )
+        self.result.commands.nodes = claude_commands(self.env, self.config_dir, self.env.repo_root())
         if self.env.environ.get("CLAUDE_CODE_DISABLE_CLAUDE_MDS") == "1":
             for node in [*self.result.walk(), *self.result.on_demand.walk()]:
                 node.active, node.notes = False, ["disabled by CLAUDE_CODE_DISABLE_CLAUDE_MDS"]

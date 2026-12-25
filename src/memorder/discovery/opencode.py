@@ -15,6 +15,7 @@ from pathlib import Path
 from ..env import Env, is_within
 from ..model import Group, Node, Scan
 from .agents import opencode_agents
+from .commands import opencode_commands
 from .config import read_settings, string_list
 from .matching import glob_files
 from .walk import Stop, never, walk
@@ -240,4 +241,5 @@ class _OpenCode:
             self.subdirectories(stop)
         self.memory()
         self.result.agents.nodes = opencode_agents(self.env, self.config_dirs())
+        self.result.commands.nodes = opencode_commands(self.env, self.config_dirs())
         return self.result.finish()

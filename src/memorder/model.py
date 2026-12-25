@@ -42,6 +42,7 @@ class Scan:
     on_demand: Group = field(default_factory=lambda: Group("On demand"))
     # Custom agents: not part of what is loaded at launch.
     agents: Group = field(default_factory=lambda: Group("Custom agents (used when called)"))
+    commands: Group = field(default_factory=lambda: Group("Custom commands (used when run)"))
     warnings: list[str] = field(default_factory=list)
 
     def walk(self) -> Iterator[Node]:

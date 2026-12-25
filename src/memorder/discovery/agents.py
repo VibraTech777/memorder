@@ -37,7 +37,7 @@ def frontmatter(path: Path) -> dict | None:
     return data if isinstance(data, dict) else {}
 
 
-def _mark_overridden(env: Env, ranked: list[tuple[str, Node]]) -> None:
+def mark_overridden(env: Env, ranked: list[tuple[str, Node]]) -> None:
     """`ranked`: lowest priority first. Same name: the last one wins."""
     winners: dict[str, Node] = {}
     for name, node in reversed(ranked):
@@ -53,7 +53,8 @@ def _mark_overridden(env: Env, ranked: list[tuple[str, Node]]) -> None:
 def claude_agents(env: Env, user_dir: Path, repo: Path | None) -> list[Node]:
     project = []
     for directory in env.ancestors():  # closest first, up to the repository root
-        project.append(directory / ".claude" / "agents")
+        if directory != env.home:  # ~/.claude is the personal scope
+            project.append(directory / ".claude" / "agents")
         if directory == repo:
             break
     folders = [user_dir / "agents", *reversed(project), env.etc / "claude-code" / ".claude" / "agents"]
@@ -75,7 +76,7 @@ def claude_agents(env: Env, user_dir: Path, repo: Path | None) -> list[Node]:
             if not problem:
                 node.notes.append(f"agent: {name}")
             ranked.append((str(name), node))
-    _mark_overridden(env, ranked)
+    mark_overridden(env, ranked)
     return [node for _, node in ranked]
 
 
@@ -98,5 +99,5 @@ def opencode_agents(env: Env, config_dirs: list[Path]) -> list[Node]:
                     node.active = False
                     node.notes.append("disabled")
                 ranked.append((name, node))
-    _mark_overridden(env, ranked)
+    mark_overridden(env, ranked)
     return [node for _, node in ranked]

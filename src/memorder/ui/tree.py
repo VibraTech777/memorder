@@ -78,10 +78,11 @@ class FileTree(Tree[Node]):
             branch = self.root.add(Text("Later, on demand", style="dim bold"), expand=True)
             for node in scan.on_demand.nodes:
                 add(branch, node, True)
-        if scan.agents.nodes:
-            branch = self.root.add(Text(scan.agents.title, style="bold"), expand=True)
-            for node in scan.agents.nodes:
-                add(branch, node, True)
+        for group in (scan.agents, scan.commands):
+            if group.nodes:
+                branch = self.root.add(Text(group.title, style="bold"), expand=True)
+                for node in group.nodes:
+                    add(branch, node, True)
         for warning in scan.warnings:
             self.root.add_leaf(Text(f"⚠ {warning}", style="yellow"))
         if not self.root.children:

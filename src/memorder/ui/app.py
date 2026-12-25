@@ -41,6 +41,7 @@ class MemorderApp(App[None]):
         Binding("ctrl+q", "quit", "Quit", priority=True),
         Binding("r", "rescan", "Rescan"),
         Binding("n", "new_file", "New file"),
+        Binding("d,delete", "delete_file", "Delete file"),
     ]
 
     def __init__(self, env: Env) -> None:
@@ -177,6 +178,37 @@ class MemorderApp(App[None]):
                 self.editor.refresh_status()
 
         self.start_scan(reveal, quiet=True)
+
+    # --- delete ---------------------------------------------------------------
+
+    def action_delete_file(self) -> None:
+        # Only from a reading list, so that the highlighted file is the one meant.
+        if not isinstance(self.focused, FileTree):
+            return
+        row = self.focused.cursor_node
+        path = row.data.path if row and row.data else None
+        if path is None or not (path.is_file() or path.is_symlink()):
+            return
+        question = f"Delete {self.env.short(path)}? This cannot be undone."
+        if path.is_symlink():
+            question += f" It is a link: only the link is removed, {self.env.short(path.resolve())} stays."
+        if self.editor.dirty and self.editor.node.path == path:
+            question += " Your unsaved changes will be lost."
+
+        def answered(choice: str | None) -> None:
+            if choice != "delete":
+                return
+            try:
+                fileio.delete(path)
+            except fileio.SaveError as error:
+                self.notify(str(error), severity="error", markup=False)
+                return
+            if self.editor.node and self.editor.node.path == path:
+                self.editor.clear()
+            self.notify("Deleted", timeout=2)
+            self.start_scan(quiet=True)
+
+        self.push_screen(Choice(question, {"delete": "Delete"}), answered)
 
     # --- navigation -----------------------------------------------------------
 

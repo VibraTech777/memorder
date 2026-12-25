@@ -56,11 +56,14 @@ Besides the instructions you write, memorder shows what the agents write for the
 - **OpenCode:** the `memory/` workspace. It only counts if the experimental `home_memory` flag
   is on, and is never loaded at launch.
 
-## Custom agents
+## Custom agents and commands
 
 Your own agents are listed too, at the bottom: OpenCode's `agents/` folders and Claude Code's
 subagents (`.claude/agents/`). They aren't part of the launch order, since their prompt is only
 used when the agent is called.
+
+Same for your slash commands (`commands/` and `.claude/commands/`): each one shows the name you
+type to run it.
 
 ## Getting around
 
@@ -75,6 +78,7 @@ used when the agent is called.
 | Quit | Ctrl+Q |
 | Rescan (outside the editor) | `r` |
 | Create a file (outside the editor) | `n` |
+| Delete the highlighted file (in the reading list) | `d` or Delete |
 
 Files are listed in load order: what's on top is read first. Numbered files are loaded at launch. Greyed-out ones aren't: either they load
 later, when the agent gets near them, or memorder tells you why (excluded, import not
@@ -87,7 +91,7 @@ overwrites anything.
 
 Saving is atomic and keeps permissions, line endings and symlinks (the target gets written).
 If a file changed on disk while you were editing it, you get asked before anything is
-overwritten. memorder never deletes files.
+overwritten. Deleting always asks first and can't be undone. For a symlink, only the link is removed.
 
 Some files open read-only: not writable, not UTF-8, mixed line endings or odd line separators.
 One caveat: atomic saving breaks *hard* links.

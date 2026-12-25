@@ -47,6 +47,12 @@ class EditorPane(Vertical):
         self.area.read_only = self.document is None or bool(self.document.readonly)
         self.refresh_status(problem)
 
+    def clear(self) -> None:
+        self.node, self.document = None, None
+        self.area.load_text("")
+        self.area.read_only = True
+        self.query_one("#status", Static).update("Select a file")
+
     def adopt(self, document: fileio.Document) -> None:
         """After saving: keep the cursor and undo history."""
         self.document = document
